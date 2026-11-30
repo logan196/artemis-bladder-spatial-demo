@@ -1,0 +1,830 @@
+<title>Bladder Atlas Reanalysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    color-scheme: light;
+    --page:        #f9f9f7;
+    --surface:     #fcfcfb;
+    --surface-2:   #f2f1ec;
+    --ink:         #16160f;
+    --ink-2:       #52514e;
+    --ink-muted:   #898781;
+    --grid:        #e1e0d9;
+    --baseline:    #c3c2b7;
+    --border:      rgba(11,11,11,0.10);
+    --border-2:    rgba(11,11,11,0.16);
+
+    --urothelium:      #2a78d6;
+    --urothelium-tint: #e4eefa;
+    --muscle:          #c75a28;
+    --muscle-tint:     #faeae1;
+    --stroma:          #1a9a6c;
+    --stroma-tint:     #e0f3ec;
+    --unassigned:      #898781;
+    --unassigned-tint: #ededeb;
+
+    --mouse:   #4a3aa7;
+    --mouse-tint: #ece9f8;
+    --human:   #2a78d6;
+    --human-tint: #e4eefa;
+
+    --good: #0ca30c;
+    --warn-bg: #fdf3e2;
+    --warn-border: #e3a53e;
+    --warn-ink: #6b4a10;
+
+    --accent: #2a78d6;
+    --accent-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --page:        #0d0d0d;
+      --surface:     #1a1a19;
+      --surface-2:   #222220;
+      --ink:         #f5f5f2;
+      --ink-2:       #c3c2b7;
+      --ink-muted:   #8f8d87;
+      --grid:        #2c2c2a;
+      --baseline:    #3a3a37;
+      --border:      rgba(255,255,255,0.10);
+      --border-2:    rgba(255,255,255,0.18);
+
+      --urothelium:      #3987e5;
+      --urothelium-tint: #16233a;
+      --muscle:          #e07a44;
+      --muscle-tint:     #3a2415;
+      --stroma:          #2bb886;
+      --stroma-tint:     #103226;
+      --unassigned:      #8f8d87;
+      --unassigned-tint: #262624;
+
+      --mouse: #9085e9;
+      --mouse-tint: #241f3d;
+      --human: #3987e5;
+      --human-tint: #16233a;
+
+      --good: #2fc02f;
+      --warn-bg: #352a12;
+      --warn-border: #a97a28;
+      --warn-ink: #f0cd8a;
+
+      --accent: #3987e5;
+      --accent-ink: #0d0d0d;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --page:        #0d0d0d;
+    --surface:     #1a1a19;
+    --surface-2:   #222220;
+    --ink:         #f5f5f2;
+    --ink-2:       #c3c2b7;
+    --ink-muted:   #8f8d87;
+    --grid:        #2c2c2a;
+    --baseline:    #3a3a37;
+    --border:      rgba(255,255,255,0.10);
+    --border-2:    rgba(255,255,255,0.18);
+
+    --urothelium:      #3987e5;
+    --urothelium-tint: #16233a;
+    --muscle:          #e07a44;
+    --muscle-tint:     #3a2415;
+    --stroma:          #2bb886;
+    --stroma-tint:     #103226;
+    --unassigned:      #8f8d87;
+    --unassigned-tint: #262624;
+
+    --mouse: #9085e9;
+    --mouse-tint: #241f3d;
+    --human: #3987e5;
+    --human-tint: #16233a;
+
+    --good: #2fc02f;
+    --warn-bg: #352a12;
+    --warn-border: #a97a28;
+    --warn-ink: #f0cd8a;
+
+    --accent: #3987e5;
+    --accent-ink: #0d0d0d;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--page);
+    color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--urothelium-tint); }
+
+  .wrap{max-width:1080px; margin:0 auto; padding:0 28px;}
+
+  h1,h2,h3,h4{
+    font-family:"Source Serif 4", Georgia, "Times New Roman", serif;
+    font-weight:600;
+    color:var(--ink);
+    text-wrap:balance;
+    margin:0;
+  }
+  a{color:var(--accent);}
+  .mono{font-family:"IBM Plex Mono", ui-monospace, monospace;}
+  .tabular{font-variant-numeric:tabular-nums;}
+  .gene{font-family:"IBM Plex Mono", ui-monospace, monospace; font-weight:500;}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    border-bottom:1px solid var(--border);
+    padding:52px 0 40px;
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:600;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+  h1.title{
+    font-size:clamp(30px, 4.2vw, 44px);
+    line-height:1.12;
+    margin-top:14px;
+    max-width:900px;
+  }
+  .dek{
+    margin-top:16px;
+    font-size:17px;
+    color:var(--ink-2);
+    max-width:700px;
+  }
+  .source-line{
+    margin-top:22px;
+    font-size:13px;
+    color:var(--ink-muted);
+    display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center;
+  }
+  .source-line b{color:var(--ink-2); font-weight:600;}
+
+  .qbox-row{
+    margin-top:32px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width:760px){ .qbox-row{grid-template-columns:1fr;} }
+  .qbox{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px;
+  }
+  .qbox .qn{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+    font-weight:600;
+  }
+  .qbox p{margin:8px 0 0; font-size:15px; color:var(--ink);}
+  .qbox .answer{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px dashed var(--border-2);
+    font-size:13.5px;
+    color:var(--ink-2);
+  }
+  .answer b{color:var(--ink);}
+
+  /* ---------- Section scaffolding ---------- */
+  main{padding:44px 0 90px;}
+  section.panel{margin-bottom:70px;}
+  .panel-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .panel-num{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:13px; color:var(--ink-muted); font-weight:600;
+  }
+  h2.panel-title{font-size:25px; margin-top:4px;}
+  .panel-sub{color:var(--ink-2); font-size:15px; max-width:680px; margin-top:8px;}
+  .panel-body{margin-top:26px;}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+  }
+
+  .caveat{
+    background:var(--warn-bg);
+    border:1px solid var(--warn-border);
+    border-radius:10px;
+    padding:16px 18px;
+    font-size:14px;
+    color:var(--warn-ink);
+    margin-bottom:22px;
+  }
+  .caveat b{font-weight:700;}
+  .caveat .cav-title{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    font-weight:700;
+    display:block;
+    margin-bottom:6px;
+  }
+
+  .disclosure{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px;
+    font-size:13.5px;
+    color:var(--ink-2);
+  }
+  .disclosure summary{cursor:pointer; font-weight:600; color:var(--ink); font-size:14.5px; font-family:"IBM Plex Sans";}
+  .disclosure summary::marker{color:var(--accent);}
+  .disclosure ul{margin:12px 0 0; padding-left:18px;}
+  .disclosure li{margin-bottom:8px;}
+
+  /* ---------- domain legend chips ---------- */
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:12.5px; font-weight:600; color:var(--ink);
+    background:var(--surface-2); border:1px solid var(--border);
+    padding:5px 10px 5px 8px; border-radius:999px;
+  }
+  .chip .sw{width:9px;height:9px;border-radius:3px; flex-shrink:0;}
+  .chip .n{color:var(--ink-muted); font-weight:500; font-family:"IBM Plex Mono", monospace; font-size:11.5px;}
+
+  /* ---------- spatial map ---------- */
+  .spatial-grid{
+    display:grid; grid-template-columns: 1.1fr 1fr; gap:22px;
+    align-items:start;
+  }
+  @media (max-width:760px){ .spatial-grid{grid-template-columns:1fr;} }
+  .fig{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px;
+  }
+  .fig img{width:100%; height:auto; display:block; border-radius:6px;}
+  .fig .cap{
+    margin-top:12px; font-size:12.5px; color:var(--ink-muted); line-height:1.5;
+  }
+  .fig .cap b{color:var(--ink-2);}
+  .he-wrap{ background:#fcfcfb; border-radius:6px; padding:8px; }
+
+  .domain-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:14px;}
+  .domain-table th{
+    text-align:left; font-weight:600; color:var(--ink-muted);
+    font-size:11px; letter-spacing:.04em; text-transform:uppercase;
+    padding:6px 10px; border-bottom:1px solid var(--border-2);
+    font-family:"IBM Plex Mono", monospace;
+  }
+  .domain-table td{padding:7px 10px; border-bottom:1px solid var(--border); color:var(--ink-2);}
+  .domain-table td.dnum{font-family:"IBM Plex Mono",monospace; color:var(--ink); font-weight:600;}
+  .domain-table tr:last-child td{border-bottom:none;}
+
+  /* ---------- generic table ---------- */
+  table.data{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.data th{
+    text-align:left; font-weight:600; color:var(--ink-muted);
+    font-size:11px; letter-spacing:.04em; text-transform:uppercase;
+    padding:9px 12px; border-bottom:1px solid var(--border-2);
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap;
+  }
+  table.data td{padding:9px 12px; border-bottom:1px solid var(--border); color:var(--ink-2); white-space:nowrap;}
+  table.data tr:hover td{background:var(--surface-2);}
+  table.data tr:last-child td{border-bottom:none;}
+  .table-scroll{overflow-x:auto; border-radius:12px; border:1px solid var(--border); background:var(--surface);}
+  .table-scroll table{border:none;}
+  .domain-badge{
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:600;
+    padding:2px 7px; border-radius:5px; color:var(--ink);
+  }
+  .domain-badge .sw{width:7px;height:7px;border-radius:2px;}
+  .arrow{color:var(--ink-muted); margin:0 6px; font-size:12px;}
+
+  /* ---------- charts generic ---------- */
+  svg.chart text{font-family:"IBM Plex Sans", sans-serif;}
+  svg.chart .mono-label{font-family:"IBM Plex Mono", monospace;}
+  .chart-card{padding:24px 24px 18px;}
+  .chart-legend{display:flex; gap:20px; flex-wrap:wrap; margin-bottom:4px; font-size:12.5px;}
+  .chart-legend .item{display:flex; align-items:center; gap:7px; color:var(--ink-2); font-weight:500;}
+  .chart-legend .sw{width:16px;height:3px;border-radius:2px;}
+  .chart-legend .sw.dot{width:9px;height:9px;border-radius:50%;}
+
+  .tooltip{
+    position:absolute; pointer-events:none; z-index:30;
+    background:var(--ink); color:var(--page);
+    font-size:12px; padding:7px 10px; border-radius:7px;
+    line-height:1.45; max-width:220px;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    opacity:0; transition:opacity .1s;
+    font-family:"IBM Plex Sans", sans-serif;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .tt-title{font-weight:700; font-family:"IBM Plex Mono",monospace; font-size:11px; margin-bottom:3px;}
+
+  /* ---------- heatmap ---------- */
+  .heatmap-wrap{overflow-x:auto;}
+  .hm-cell{cursor:default;}
+  .hm-label{font-size:11px; fill:var(--ink-muted); font-family:"IBM Plex Mono", monospace;}
+
+  /* ---------- small multiples ---------- */
+  .sm-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;}
+  @media (max-width:760px){ .sm-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:480px){ .sm-grid{grid-template-columns:1fr;} }
+  .sm-card{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 14px 8px;}
+  .sm-card .sm-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+  .sm-card .sm-gene{font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:13.5px;}
+  .sm-card .sm-human-gene{font-size:10.5px; color:var(--ink-muted); font-family:"IBM Plex Mono",monospace;}
+
+  footer{
+    border-top:1px solid var(--border);
+    padding:36px 0 60px;
+    font-size:12.5px; color:var(--ink-muted);
+  }
+  footer .manifest{margin-top:14px; display:flex; flex-wrap:wrap; gap:6px 14px; font-family:"IBM Plex Mono",monospace; font-size:11.5px;}
+  footer a{color:var(--ink-muted); text-decoration:underline;}
+
+  .kicker-inline{
+    font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--ink-muted); font-weight:600;
+  }
+
+  .stat-row{display:flex; gap:28px; flex-wrap:wrap; margin-top:18px;}
+  .stat{min-width:120px;}
+  .stat .v{font-family:"IBM Plex Mono",monospace; font-size:22px; font-weight:600; color:var(--ink);}
+  .stat .l{font-size:11.5px; color:var(--ink-muted); margin-top:2px;}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Artemis Biolabs &middot; Independent Reanalysis</div>
+    <h1 class="title">An independent spatial reanalysis of the mouse bladder Visium&nbsp;HD atlas</h1>
+    <p class="dek">We pulled your group's own public deposit, rebuilt the spatial domain map with a separate pipeline, and ran two analyses your Discussion section flags as open &mdash; directly on your own data.</p>
+    <div class="source-line">
+      <span><b>Target paper:</b> Matkovi&cacute; et al., <em>Scientific Reports</em> (2026) &mdash; spatial transcriptomic map of the mouse urinary bladder</span>
+      <span>&middot;</span>
+      <span><b>Data:</b> ArrayExpress <span class="mono">E-MTAB-15675</span> (8&times;8&micro;m Visium HD, n=1 section, sample K2a_322_16)</span>
+    </div>
+    <div class="qbox-row">
+      <div class="qbox">
+        <div class="qn">Open question &mdash; from your Discussion</div>
+        <p>Is the recovered spatial domain structure a real tissue feature, or an artifact of your specific software and clustering parameters?</p>
+        <div class="answer"><b>What we found &rarr;</b> An independently-built pipeline (different code, different tunable, no shared parameters) converges on <b>12 domains vs. your 13</b>, with spatial autocorrelation that stays high and declines smoothly across a full resolution sweep &mdash; the structure looks like tissue, not a parameter artifact. See &sect;2.</div>
+      </div>
+      <div class="qbox">
+        <div class="qn">Open question &mdash; from your Discussion</div>
+        <p>What is the expression pattern of candidate markers (Psca, Sprr2a3, Acer2, Snx31, Fabp4, Fam25c) in pathological states?</p>
+        <div class="answer"><b>What we found &rarr;</b> Within the healthy section, all six are sharply restricted to the two superficial urothelial domains (<b>domain 11, then domain 8</b>, no exceptions). Across species into human MIBC tumor data, the signal is real but confounded &mdash; descriptive only. See &sect;3 &amp; &sect;4.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="panel" id="scope">
+      <details class="disclosure" open>
+        <summary>Scope &amp; QC replication &mdash; what actually ran, read before anything else</summary>
+        <ul>
+          <li><b>QC replicated against your own thresholds</b> (UMI&ge;40, mito%&le;10, exactly as stated in your deposit IDF): 339,060 raw bins &rarr; 165,781 in-tissue &rarr; <b>67,939 passing QC</b>, within 2.2% of your reported 66,471 &mdash; strong confirmation the QC filters were replicated correctly. Gene count differs (32,285 vs. your 9,364) because your additional Seurat-side gene filtering wasn't reproduced; disclosed, not hidden.</li>
+          <li><b>Tool infeasibility, checked not assumed:</b> <span class="mono">banksy_py</span> hard-pins numpy/scanpy/anndata versions that don't build in this environment; <span class="mono">squidpy</span> only imports against a scanpy version that conflicts with <span class="mono">liana</span>. Both dropped, not silently substituted.</li>
+          <li><b>What "independent BANKSY" actually means here:</b> a sklearn k=6 spatial KNN graph (hand-picked, not the package's adaptive <span class="mono">k_geom</span>) plus a reimplementation of the <em>core</em> of BANKSY's neighbor-weighting formula (own-expression &oplus; &lambda;=0.8-weighted neighbor-mean PCA), then standard Leiden. This omits BANKSY's azimuthal Gabor filter directional term &mdash; a simplified reimplementation of the core formula, not a full stand-in for the package.</li>
+          <li><b>Cross-cohort comparison (&sect;4) is explicitly descriptive:</b> mouse side is n=1 animal, human side is n=4 patients &mdash; both far below a 30-per-group floor, so no p-value is computed there. Species, platform, and tissue preservation are all confounded with disease state simultaneously.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- ============ SECTION 1: SPATIAL DOMAIN MAP ============ -->
+    <section class="panel" id="domains">
+      <div class="panel-head">
+        <div>
+          <div class="panel-num">&sect; 1</div>
+          <h2 class="panel-title">The recovered spatial domain map</h2>
+        </div>
+      </div>
+      <p class="panel-sub">67,939 Visium HD bins, independently clustered (BANKSY-style neighbor-weighted PCA + Leiden, resolution 0.6) into 12 spatial domains, then cross-referenced against 9 canonical compartment markers your field already uses. The cross-section itself tells the anatomical story: a hollow lumen, lined by urothelium, backed by stroma, walled by smooth muscle &mdash; recovered with no anatomical labels given to the clustering step.</p>
+
+      <div class="panel-body">
+        <div class="spatial-grid">
+          <div class="fig">
+            <div id="domain-map-mount"></div>
+            <div class="cap"><b>Independently-recovered domains</b>, colored by the anatomical compartment their canonical markers support (not given to the clustering) &mdash; plotted directly from this section's own Visium HD bin coordinates (<span class="mono">obsm['spatial']</span>), real tissue shape preserved exactly, 1:1 scale.</div>
+          </div>
+          <div class="fig">
+            <div class="he-wrap"><img src="spatial_domains_he.png" alt="Real H&E tissue image, K2a_322_16 bladder cross-section" /></div>
+            <div class="cap"><b>The real H&amp;E image</b> for this section (<span class="mono">K2a_322_16_bladder_ctrl</span>, your deposit's own low-res tissue image) &mdash; shown for visual reference only. We did not attempt pixel-registration onto this photo: the deposit's scalefactors file wasn't part of what we pulled, and we'd rather show you the bin-native map honestly than guess an alignment.</div>
+          </div>
+        </div>
+
+        <div class="legend-row" id="anatomy-legend"></div>
+
+        <div class="table-scroll">
+          <table class="domain-table" id="domain-table"></table>
+        </div>
+        <p class="panel-sub" style="margin-top:14px;">Domain 2 (2,370 bins, gray above) gets no independent anatomical label: it ranks consistently <b>6th</b> on both smooth-muscle markers (Acta2 124.9 CPM, Myh11 141.3 CPM) &mdash; elevated, but one slot below the 5-domain smooth-muscle set we could actually confirm. Reported as ambiguous rather than folded in.</p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 2: RESOLUTION SWEEP ============ -->
+    <section class="panel" id="sweep">
+      <div class="panel-head">
+        <div>
+          <div class="panel-num">&sect; 2</div>
+          <h2 class="panel-title">Artifact or real? &mdash; the resolution-robustness sweep</h2>
+        </div>
+      </div>
+      <p class="panel-sub">Every metric below is computed at every resolution from 0.3 to 1.0, across all 440,124 spatially-adjacent bin pairs in the section &mdash; not just the resolution we ultimately report. If the 12-domain structure at resolution 0.6 were a cherry-picked artifact, concordance and Moran's I would behave erratically around it. Instead both decline smoothly as the partition gets finer, which is what real spatial structure looks like under over-splitting.</p>
+
+      <div class="panel-body">
+        <div class="card chart-card">
+          <div class="chart-legend" id="sweep-legend"></div>
+          <div id="sweep-chart-mount"></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="v tabular">12</div><div class="l">domains at res. 0.6 &mdash; vs. 13 reported in the paper</div></div>
+          <div class="stat"><div class="v tabular">71.4%</div><div class="l">adjacent bin pairs sharing a domain label</div></div>
+          <div class="stat"><div class="v tabular">0.674</div><div class="l">mean Moran's I at res. 0.6 &mdash; real spatial autocorrelation</div></div>
+          <div class="stat"><div class="v tabular">440,124</div><div class="l">adjacent bin pairs tested, every resolution</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 3: MARKER DOMAIN RESTRICTION ============ -->
+    <section class="panel" id="markers">
+      <div class="panel-head">
+        <div>
+          <div class="panel-num">&sect; 3</div>
+          <h2 class="panel-title">The six candidate markers are domain-restricted, sharply</h2>
+        </div>
+      </div>
+      <p class="panel-sub">Mean CPM for each of the six candidate markers, across all 12 independently-recovered domains (Kruskal&ndash;Wallis, n=67,939 bins). Every gene ranks domain 11 first and domain 8 second &mdash; the two superficial/umbrella-urothelium domains from &sect;1 &mdash; with no exceptions.</p>
+
+      <div class="panel-body">
+        <div class="card chart-card">
+          <div id="heatmap-mount" class="heatmap-wrap"></div>
+        </div>
+
+        <div class="table-scroll" style="margin-top:18px;">
+          <table class="data" id="marker-stats-table"></table>
+        </div>
+        <p class="panel-sub" style="margin-top:14px;">A reportable null: none of these six genes appear as a ligand or receptor in any of the 319 co-expression-passing rows in the CCC analysis below (too sparse at 2&ndash;7% bin detection to clear liana's 10% expression-proportion default) &mdash; consistent with how tightly restricted they are, not a bug.</p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 3b: CCC ============ -->
+    <section class="panel" id="ccc">
+      <div class="panel-head">
+        <div>
+          <div class="panel-num">&sect; 3b</div>
+          <h2 class="panel-title">Cell&ndash;cell communication across domains &mdash; a layer your paper didn't run</h2>
+        </div>
+      </div>
+      <p class="panel-sub"><span class="mono">liana-py rank_aggregate</span>, mouse <span class="mono">consensus</span> resource, all 12 domains as groups. Of 319 rows passing liana's co-expression prefilter, <b>13 pass the strict dual-rank bar</b> (magnitude_rank &lt; 0.05 <b>and</b> specificity_rank &lt; 0.05, both liana's own convention) &mdash; shown in full below, nothing cherry-picked out.</p>
+
+      <div class="panel-body">
+        <div class="caveat" style="background:var(--surface-2); border-color:var(--border); color:var(--ink-2);">
+          <span class="cav-title" style="color:var(--ink-muted);">Reading note</span>
+          Visium HD bins aren't single cells &mdash; treating them as pseudo-cells for a CellPhoneDB-style tool can overstate confidence in any one hit. Two signal families survive the strict bar: a collagen/fibronectin &rarr; syndecan/integrin ECM axis (stroma &rarr; urothelium-adjacent domains) and an App&rarr;Cd74 axis (consistent with macrophage antigen presentation). <b>Col4a1&rarr;Sdc1</b>, sometimes flagged as a dominant hit on magnitude alone, is absent here &mdash; it never clears specificity_rank&lt;0.05 (best: 0.079).
+        </div>
+        <div class="table-scroll">
+          <table class="data" id="ccc-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 4: HEALTHY VS CANCER ============ -->
+    <section class="panel" id="cross-cohort">
+      <div class="panel-head">
+        <div>
+          <div class="panel-num">&sect; 4</div>
+          <h2 class="panel-title">Healthy mouse vs. human MIBC &mdash; descriptive only, confounds stated up front</h2>
+        </div>
+      </div>
+      <p class="panel-sub">Pseudobulk CPM for each marker (mouse ortholog &rarr; human gene), healthy mouse bladder (this section) against four treatment-na&iuml;ve MIBC patients (GSE171351, Gouin/Theodorescu, Cedars-Sinai).</p>
+
+      <div class="panel-body">
+        <div class="caveat">
+          <span class="cav-title">No p-value computed &mdash; here is exactly why</span>
+          Mouse side: <b>n=1 animal</b> (bins are not independent biological replicates). Human side: <b>n=4 patients</b> (spots are not independent replicates). Both are far below a 30-per-group floor for this kind of comparison. <b>Species, platform (Visium HD 8&micro;m bins vs. standard Visium spots), and tissue preservation (fresh-frozen vs. FFPE) are all confounded with disease state at once</b> &mdash; this data cannot attribute any drop to tumor biology versus any of those three technical factors. Read the pattern below as a hypothesis for a properly matched follow-up, not a finding.
+        </div>
+        <div class="sm-grid" id="cross-cohort-mount"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="kicker-inline">File manifest &mdash; every number above traces to one of these</div>
+    <div class="manifest">
+      <span>mouse_bladder_banksy_domains.h5ad</span>
+      <span>banksy_leiden_resolution_sweep_FULL_METRICS.csv</span>
+      <span>canonical_domain_markers_full.csv</span>
+      <span>marker_domain_enrichment_mouse.csv</span>
+      <span>liana_ccc_dual_rank_significant.csv</span>
+      <span>cross_cohort_marker_summary.csv</span>
+      <span>human_marker_expression.csv</span>
+      <span>mouse_marker_expression.csv</span>
+    </div>
+    <p style="margin-top:20px; max-width:640px;">Independent reanalysis by Artemis Biolabs, built directly on your group's own public ArrayExpress deposit (<span class="mono">E-MTAB-15675</span>). Not affiliated with the original study. Scope, caveats, and every CSV behind this page available on request.</p>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script id="portal-data" type="application/json">{"sweep":[{"resolution":0.3,"n_clusters":7,"silhouette":0.35974565148353577,"neighbor_concordance":0.8758758895220438,"n_adjacent_pairs":440124,"mean_morans_I":0.7653721546162942,"n_domains_in_morans":7},{"resolution":0.4,"n_clusters":9,"silhouette":0.25838592648506165,"neighbor_concordance":0.7912270178404268,"n_adjacent_pairs":440124,"mean_morans_I":0.7548581524100504,"n_domains_in_morans":9},{"resolution":0.5,"n_clusters":10,"silhouette":0.14629675447940826,"neighbor_concordance":0.7254591887740728,"n_adjacent_pairs":440124,"mean_morans_I":0.6992964287521823,"n_domains_in_morans":10},{"resolution":0.6,"n_clusters":12,"silhouette":0.1472170352935791,"neighbor_concordance":0.7135534531177578,"n_adjacent_pairs":440124,"mean_morans_I":0.6737185568988902,"n_domains_in_morans":12},{"resolution":0.8,"n_clusters":15,"silhouette":0.12535329163074493,"neighbor_concordance":0.6660395706664486,"n_adjacent_pairs":440124,"mean_morans_I":0.6376256044184125,"n_domains_in_morans":15},{"resolution":1.0,"n_clusters":19,"silhouette":0.093476302921772,"neighbor_concordance":0.5942734320327907,"n_adjacent_pairs":440124,"mean_morans_I":0.5780834560577394,"n_domains_in_morans":19}],"marker_matrix":[{"gene":"Psca","domain":0,"mean_cpm":0.5711917877197266,"n_bins_domain":6839},{"gene":"Psca","domain":1,"mean_cpm":2.3103928565979004,"n_bins_domain":8598},{"gene":"Psca","domain":2,"mean_cpm":0.03943372890353203,"n_bins_domain":2370},{"gene":"Psca","domain":3,"mean_cpm":1.8000426292419434,"n_bins_domain":335},{"gene":"Psca","domain":4,"mean_cpm":0.05323396623134613,"n_bins_domain":650},{"gene":"Psca","domain":5,"mean_cpm":0.10364926606416702,"n_bins_domain":8970},{"gene":"Psca","domain":6,"mean_cpm":0.1633874475955963,"n_bins_domain":9388},{"gene":"Psca","domain":7,"mean_cpm":9.781306266784668,"n_bins_domain":5246},{"gene":"Psca","domain":8,"mean_cpm":27.419464111328125,"n_bins_domain":4022},{"gene":"Psca","domain":9,"mean_cpm":0.06790047883987427,"n_bins_domain":13026},{"gene":"Psca","domain":10,"mean_cpm":0.11718151718378067,"n_bins_domain":2943},{"gene":"Psca","domain":11,"mean_cpm":40.43649673461914,"n_bins_domain":5552},{"gene":"Sprr2a3","domain":0,"mean_cpm":1.0326261520385742,"n_bins_domain":6839},{"gene":"Sprr2a3","domain":1,"mean_cpm":3.381056070327759,"n_bins_domain":8598},{"gene":"Sprr2a3","domain":2,"mean_cpm":0.1863284856081009,"n_bins_domain":2370},{"gene":"Sprr2a3","domain":3,"mean_cpm":4.205216407775879,"n_bins_domain":335},{"gene":"Sprr2a3","domain":4,"mean_cpm":0.0,"n_bins_domain":650},{"gene":"Sprr2a3","domain":5,"mean_cpm":0.17747880518436432,"n_bins_domain":8970},{"gene":"Sprr2a3","domain":6,"mean_cpm":0.22890999913215637,"n_bins_domain":9388},{"gene":"Sprr2a3","domain":7,"mean_cpm":12.240490913391113,"n_bins_domain":5246},{"gene":"Sprr2a3","domain":8,"mean_cpm":30.19771385192871,"n_bins_domain":4022},{"gene":"Sprr2a3","domain":9,"mean_cpm":0.11214899271726608,"n_bins_domain":13026},{"gene":"Sprr2a3","domain":10,"mean_cpm":0.21555961668491364,"n_bins_domain":2943},{"gene":"Sprr2a3","domain":11,"mean_cpm":48.30366134643555,"n_bins_domain":5552},{"gene":"Acer2","domain":0,"mean_cpm":0.7036539316177368,"n_bins_domain":6839},{"gene":"Acer2","domain":1,"mean_cpm":1.6113581657409668,"n_bins_domain":8598},{"gene":"Acer2","domain":2,"mean_cpm":0.09921813011169434,"n_bins_domain":2370},{"gene":"Acer2","domain":3,"mean_cpm":2.5309877395629883,"n_bins_domain":335},{"gene":"Acer2","domain":4,"mean_cpm":0.0,"n_bins_domain":650},{"gene":"Acer2","domain":5,"mean_cpm":0.05741976574063301,"n_bins_domain":8970},{"gene":"Acer2","domain":6,"mean_cpm":0.06463970988988876,"n_bins_domain":9388},{"gene":"Acer2","domain":7,"mean_cpm":7.351866245269775,"n_bins_domain":5246},{"gene":"Acer2","domain":8,"mean_cpm":19.296541213989258,"n_bins_domain":4022},{"gene":"Acer2","domain":9,"mean_cpm":0.09669655561447144,"n_bins_domain":13026},{"gene":"Acer2","domain":10,"mean_cpm":0.09651754051446915,"n_bins_domain":2943},{"gene":"Acer2","domain":11,"mean_cpm":24.666759490966797,"n_bins_domain":5552},{"gene":"Snx31","domain":0,"mean_cpm":0.24094413220882416,"n_bins_domain":6839},{"gene":"Snx31","domain":1,"mean_cpm":1.3491499423980713,"n_bins_domain":8598},{"gene":"Snx31","domain":2,"mean_cpm":0.0,"n_bins_domain":2370},{"gene":"Snx31","domain":3,"mean_cpm":0.6413447260856628,"n_bins_domain":335},{"gene":"Snx31","domain":4,"mean_cpm":0.0,"n_bins_domain":650},{"gene":"Snx31","domain":5,"mean_cpm":0.0,"n_bins_domain":8970},{"gene":"Snx31","domain":6,"mean_cpm":0.1032390370965004,"n_bins_domain":9388},{"gene":"Snx31","domain":7,"mean_cpm":4.319309711456299,"n_bins_domain":5246},{"gene":"Snx31","domain":8,"mean_cpm":7.679359436035156,"n_bins_domain":4022},{"gene":"Snx31","domain":9,"mean_cpm":0.03096160851418972,"n_bins_domain":13026},{"gene":"Snx31","domain":10,"mean_cpm":0.06662536412477493,"n_bins_domain":2943},{"gene":"Snx31","domain":11,"mean_cpm":10.073723793029785,"n_bins_domain":5552},{"gene":"Fabp4","domain":0,"mean_cpm":1.140128254890442,"n_bins_domain":6839},{"gene":"Fabp4","domain":1,"mean_cpm":1.0023131370544434,"n_bins_domain":8598},{"gene":"Fabp4","domain":2,"mean_cpm":2.553722858428955,"n_bins_domain":2370},{"gene":"Fabp4","domain":3,"mean_cpm":0.9284135699272156,"n_bins_domain":335},{"gene":"Fabp4","domain":4,"mean_cpm":0.22540733218193054,"n_bins_domain":650},{"gene":"Fabp4","domain":5,"mean_cpm":0.06712398678064346,"n_bins_domain":8970},{"gene":"Fabp4","domain":6,"mean_cpm":0.3831918239593506,"n_bins_domain":9388},{"gene":"Fabp4","domain":7,"mean_cpm":4.958127021789551,"n_bins_domain":5246},{"gene":"Fabp4","domain":8,"mean_cpm":16.716508865356445,"n_bins_domain":4022},{"gene":"Fabp4","domain":9,"mean_cpm":0.1580371856689453,"n_bins_domain":13026},{"gene":"Fabp4","domain":10,"mean_cpm":0.11271847039461136,"n_bins_domain":2943},{"gene":"Fabp4","domain":11,"mean_cpm":28.4592342376709,"n_bins_domain":5552},{"gene":"Fam25c","domain":0,"mean_cpm":0.20674043893814087,"n_bins_domain":6839},{"gene":"Fam25c","domain":1,"mean_cpm":0.9154736399650574,"n_bins_domain":8598},{"gene":"Fam25c","domain":2,"mean_cpm":0.11178694665431976,"n_bins_domain":2370},{"gene":"Fam25c","domain":3,"mean_cpm":1.8000922203063965,"n_bins_domain":335},{"gene":"Fam25c","domain":4,"mean_cpm":0.0,"n_bins_domain":650},{"gene":"Fam25c","domain":5,"mean_cpm":0.09158192574977875,"n_bins_domain":8970},{"gene":"Fam25c","domain":6,"mean_cpm":0.17157618701457977,"n_bins_domain":9388},{"gene":"Fam25c","domain":7,"mean_cpm":4.218755722045898,"n_bins_domain":5246},{"gene":"Fam25c","domain":8,"mean_cpm":13.716752052307129,"n_bins_domain":4022},{"gene":"Fam25c","domain":9,"mean_cpm":0.013483835384249687,"n_bins_domain":13026},{"gene":"Fam25c","domain":10,"mean_cpm":0.09948806464672089,"n_bins_domain":2943},{"gene":"Fam25c","domain":11,"mean_cpm":24.470216751098633,"n_bins_domain":5552}],"marker_stats":[{"gene":"Psca","n_bins":67939,"n_detected":3985,"pct_detected":5.86555586629182,"kruskal_H":15868.064,"kruskal_p":0.0,"top_domain":11,"top_domain_mean_cpm":40.436497,"n_domains":12},{"gene":"Sprr2a3","n_bins":67939,"n_detected":4586,"pct_detected":6.75017294926331,"kruskal_H":16785.967,"kruskal_p":0.0,"top_domain":11,"top_domain_mean_cpm":48.303658,"n_domains":12},{"gene":"Acer2","n_bins":67939,"n_detected":3075,"pct_detected":4.52611901853133,"kruskal_H":12095.259,"kruskal_p":0.0,"top_domain":11,"top_domain_mean_cpm":24.66676,"n_domains":12},{"gene":"Snx31","n_bins":67939,"n_detected":1571,"pct_detected":2.3123684481667377,"kruskal_H":5449.2114,"kruskal_p":0.0,"top_domain":11,"top_domain_mean_cpm":10.073724,"n_domains":12},{"gene":"Fabp4","n_bins":67939,"n_detected":2605,"pct_detected":3.834321965292395,"kruskal_H":10320.581,"kruskal_p":0.0,"top_domain":11,"top_domain_mean_cpm":28.459234,"n_domains":12},{"gene":"Fam25c","n_bins":67939,"n_detected":2259,"pct_detected":3.325041581418626,"kruskal_H":9744.327,"kruskal_p":0.0,"top_domain":11,"top_domain_mean_cpm":24.470217,"n_domains":12}],"canonical_summary":[{"gene":"Upk1b","expected_compartment":"umbrella/superficial urothelium","top1_domain":8,"top1_cpm":72.86,"top2_domain":11,"top2_cpm":69.96,"top3_domain":7,"top3_cpm":30.3,"pct_detected":12.1},{"gene":"Upk2","expected_compartment":"umbrella/superficial urothelium","top1_domain":11,"top1_cpm":33.94,"top2_domain":8,"top2_cpm":26.12,"top3_domain":7,"top3_cpm":11.53,"pct_detected":6.1},{"gene":"Upk3a","expected_compartment":"umbrella/superficial urothelium","top1_domain":11,"top1_cpm":67.29,"top2_domain":8,"top2_cpm":57.86,"top3_domain":7,"top3_cpm":31.28,"pct_detected":11.6},{"gene":"Krt20","expected_compartment":"superficial urothelium","top1_domain":11,"top1_cpm":9.79,"top2_domain":8,"top2_cpm":6.95,"top3_domain":7,"top3_cpm":2.79,"pct_detected":1.9},{"gene":"Krt5","expected_compartment":"basal urothelium","top1_domain":7,"top1_cpm":59.47,"top2_domain":8,"top2_cpm":44.66,"top3_domain":1,"top3_cpm":33.62,"pct_detected":13.4},{"gene":"Acta2","expected_compartment":"smooth muscle","top1_domain":9,"top1_cpm":197.89,"top2_domain":4,"top2_cpm":196.19,"top3_domain":5,"top3_cpm":191.75,"pct_detected":40.8},{"gene":"Myh11","expected_compartment":"smooth muscle","top1_domain":5,"top1_cpm":259.37,"top2_domain":9,"top2_cpm":246.29,"top3_domain":4,"top3_cpm":221.85,"pct_detected":43.4},{"gene":"Col1a1","expected_compartment":"lamina propria / stroma","top1_domain":1,"top1_cpm":131.06,"top2_domain":3,"top2_cpm":75.85,"top3_domain":0,"top3_cpm":67.95,"pct_detected":20.5},{"gene":"Pdgfrb","expected_compartment":"stroma / pericyte","top1_domain":0,"top1_cpm":2.08,"top2_domain":1,"top2_cpm":1.01,"top3_domain":6,"top3_cpm":0.75,"pct_detected":0.4}],"ccc":[{"source":1,"target":8,"ligand_complex":"Col1a1","receptor_complex":"Sdc1","ligand":"Col1a1","receptor":"Sdc1","ligand_means":2.9656658,"receptor_means":0.9567906,"ligand_props":0.5639683647359851,"receptor_props":0.2493784186971656,"lr_means":1.9612283,"cellphone_pvals":0.0,"expr_prod":2.8375213,"scaled_weight":0.8719916472461144,"lr_logfc":2.002421924565639,"spec_weight":0.06683698,"lrscore":0.9879117,"specificity_rank":0.0123693167879246,"magnitude_rank":9.24164271001457e-08},{"source":1,"target":4,"ligand_complex":"Col1a1","receptor_complex":"Itga1_Itgb1","ligand":"Col1a1","receptor":"Itga1","ligand_means":2.9656658,"receptor_means":0.8818225,"ligand_props":0.5639683647359851,"receptor_props":0.2215384615384615,"lr_means":1.9237442,"cellphone_pvals":0.0,"expr_prod":2.615191,"scaled_weight":0.7965620480835156,"lr_logfc":1.700887837560529,"spec_weight":0.06710661,"lrscore":0.98741466,"specificity_rank":0.0112014206679871,"magnitude_rank":2.495243346374773e-06},{"source":1,"target":7,"ligand_complex":"Col1a1","receptor_complex":"Sdc1","ligand":"Col1a1","receptor":"Sdc1","ligand_means":2.9656658,"receptor_means":0.84869826,"ligand_props":0.5639683647359851,"receptor_props":0.2011056042699199,"lr_means":1.907182,"cellphone_pvals":0.0,"expr_prod":2.5169554,"scaled_weight":0.8143305424840618,"lr_logfc":2.211894146250539,"spec_weight":0.059286147,"lrscore":0.9871745,"specificity_rank":0.0377254478102781,"magnitude_rank":1.1552055961534594e-05},{"source":3,"target":7,"ligand_complex":"Col1a1","receptor_complex":"Sdc1","ligand":"Col1a1","receptor":"Sdc1","ligand_means":2.8666923,"receptor_means":0.84869826,"ligand_props":0.6208955223880597,"receptor_props":0.2011056042699199,"lr_means":1.8576953,"cellphone_pvals":0.0,"expr_prod":2.4329567,"scaled_weight":0.7900565968057147,"lr_logfc":1.5036268622030136,"spec_weight":0.057307582,"lrscore":0.98695785,"specificity_rank":0.0483578961295953,"magnitude_rank":1.9961946770998183e-05},{"source":10,"target":3,"ligand_complex":"App","receptor_complex":"Cd74","ligand":"App","receptor":"Cd74","ligand_means":0.7277003,"receptor_means":2.564874,"ligand_props":0.1559633027522936,"receptor_props":0.5522388059701493,"lr_means":1.6462871,"cellphone_pvals":0.0,"expr_prod":1.8664595,"scaled_weight":1.2717480582021845,"lr_logfc":1.980170921931541,"spec_weight":0.06023499,"lrscore":0.98513705,"specificity_rank":0.0226104868669806,"magnitude_rank":0.0002030389077393},{"source":8,"target":3,"ligand_complex":"App","receptor_complex":"Cd74","ligand":"App","receptor":"Cd74","ligand_means":0.72277355,"receptor_means":2.564874,"ligand_props":0.1894579811039284,"receptor_props":0.5522388059701493,"lr_means":1.6438237,"cellphone_pvals":0.0,"expr_prod":1.8538231,"scaled_weight":1.269956437018786,"lr_logfc":1.477914389464802,"spec_weight":0.059827182,"lrscore":0.9850872,"specificity_rank":0.0376427473663225,"magnitude_rank":0.0002535906678906},{"source":1,"target":4,"ligand_complex":"Col1a1","receptor_complex":"Itga5","ligand":"Col1a1","receptor":"Itga5","ligand_means":2.9656658,"receptor_means":0.5735783,"ligand_props":0.5639683647359851,"receptor_props":0.1446153846153846,"lr_means":1.7696221,"cellphone_pvals":0.0,"expr_prod":1.7010416,"scaled_weight":0.7769276044721389,"lr_logfc":1.78618994167419,"spec_weight":0.07862253,"lrscore":0.9844421,"specificity_rank":0.0027528717578467,"magnitude_rank":0.0006338843552512},{"source":1,"target":8,"ligand_complex":"Col1a2","receptor_complex":"Sdc1","ligand":"Col1a2","receptor":"Sdc1","ligand_means":1.9916384,"receptor_means":0.9567906,"ligand_props":0.3931146778320539,"receptor_props":0.2493784186971656,"lr_means":1.4742146,"cellphone_pvals":0.0,"expr_prod":1.905581,"scaled_weight":0.8132554019326801,"lr_logfc":2.015145413655417,"spec_weight":0.07113129,"lrscore":0.98528814,"specificity_rank":0.0049768055412205,"magnitude_rank":0.0011244306576342},{"source":2,"target":3,"ligand_complex":"App","receptor_complex":"Cd74","ligand":"App","receptor":"Cd74","ligand_means":0.5816602,"receptor_means":2.564874,"ligand_props":0.1210970464135021,"receptor_props":0.5522388059701493,"lr_means":1.5732671,"cellphone_pvals":0.0,"expr_prod":1.4918851,"scaled_weight":1.218652551332389,"lr_logfc":1.8606950242458649,"spec_weight":0.0481466,"lrscore":0.9834048,"specificity_rank":0.0435655109135478,"magnitude_rank":0.0016243112619149},{"source":1,"target":4,"ligand_complex":"Col1a2","receptor_complex":"Itga1_Itgb1","ligand":"Col1a2","receptor":"Itga1","ligand_means":1.9916384,"receptor_means":0.8818225,"ligand_props":0.3931146778320539,"receptor_props":0.2215384615384615,"lr_means":1.4367305,"cellphone_pvals":0.0,"expr_prod":1.7562716,"scaled_weight":0.7378258027700815,"lr_logfc":1.7136113266503072,"spec_weight":0.07141824,"lrscore":0.98468494,"specificity_rank":0.0064292079218234,"magnitude_rank":0.0016243112619149},{"source":1,"target":7,"ligand_complex":"Col1a2","receptor_complex":"Sdc1","ligand":"Col1a2","receptor":"Sdc1","ligand_means":1.9916384,"receptor_means":0.84869826,"ligand_props":0.3931146778320539,"receptor_props":0.2011056042699199,"lr_means":1.4201684,"cellphone_pvals":0.0,"expr_prod":1.6903001,"scaled_weight":0.7555942971706275,"lr_logfc":2.224617635340317,"spec_weight":0.06309531,"lrscore":0.98439354,"specificity_rank":0.0193935934506756,"magnitude_rank":0.0018190325796471},{"source":3,"target":7,"ligand_complex":"Col1a2","receptor_complex":"Sdc1","ligand":"Col1a2","receptor":"Sdc1","ligand_means":1.9387548,"receptor_means":0.84869826,"ligand_props":0.4388059701492537,"receptor_props":0.2011056042699199,"lr_means":1.3937266,"cellphone_pvals":0.0,"expr_prod":1.6454178,"scaled_weight":0.7394958137047356,"lr_logfc":1.5235304459261545,"spec_weight":0.06141995,"lrscore":0.98418546,"specificity_rank":0.0265567249842989,"magnitude_rank":0.0024952437911647},{"source":4,"target":7,"ligand_complex":"Fn1","receptor_complex":"Sdc1","ligand":"Fn1","receptor":"Sdc1","ligand_means":1.2830484,"receptor_means":0.84869826,"ligand_props":0.3138461538461538,"receptor_props":0.2011056042699199,"lr_means":1.0658734,"cellphone_pvals":0.0,"expr_prod":1.088921,"scaled_weight":0.6601467312059146,"lr_logfc":1.3780828126584874,"spec_weight":0.06747798,"lrscore":0.9806302,"specificity_rank":0.0401624728378577,"magnitude_rank":0.0129944900953196}],"human_marker":[{"gene":"PSCA","status":"OK","n_spots_total":4086,"n_detected_spots":1039,"pct_spots_detected":25.4282917278512,"mean_cpm_per_spot_pooled":1.5642081,"pseudobulk_cpm_Bladder8":0.008279423,"pseudobulk_cpm_Bladder72":0.36193603,"pseudobulk_cpm_Bladder371":0.0820915,"pseudobulk_cpm_Bladder1204":7.2697773},{"gene":"SPRR2A","status":"OK","n_spots_total":4086,"n_detected_spots":990,"pct_spots_detected":24.229074889867842,"mean_cpm_per_spot_pooled":0.7158134,"pseudobulk_cpm_Bladder8":0.0,"pseudobulk_cpm_Bladder72":1.8147777,"pseudobulk_cpm_Bladder371":0.0,"pseudobulk_cpm_Bladder1204":0.3065134},{"gene":"ACER2","status":"OK","n_spots_total":4086,"n_detected_spots":57,"pct_spots_detected":1.3950073421439062,"mean_cpm_per_spot_pooled":0.030219922,"pseudobulk_cpm_Bladder8":0.0010349279,"pseudobulk_cpm_Bladder72":0.0020390763,"pseudobulk_cpm_Bladder371":0.0052962257,"pseudobulk_cpm_Bladder1204":0.10096913},{"gene":"SNX31","status":"OK","n_spots_total":4086,"n_detected_spots":117,"pct_spots_detected":2.8634361233480177,"mean_cpm_per_spot_pooled":0.045469392,"pseudobulk_cpm_Bladder8":0.0031047836,"pseudobulk_cpm_Bladder72":0.013253996,"pseudobulk_cpm_Bladder371":0.034425467,"pseudobulk_cpm_Bladder1204":0.17669596},{"gene":"FABP4","status":"OK","n_spots_total":4086,"n_detected_spots":1379,"pct_spots_detected":33.7493881546745,"mean_cpm_per_spot_pooled":2.0706823,"pseudobulk_cpm_Bladder8":0.008279423,"pseudobulk_cpm_Bladder72":6.3517222,"pseudobulk_cpm_Bladder371":0.1244613,"pseudobulk_cpm_Bladder1204":0.0540906},{"gene":"FAM25C","status":"OK","n_spots_total":4086,"n_detected_spots":5,"pct_spots_detected":0.12236906510034262,"mean_cpm_per_spot_pooled":0.0020697638,"pseudobulk_cpm_Bladder8":0.0010349279,"pseudobulk_cpm_Bladder72":0.0,"pseudobulk_cpm_Bladder371":0.0,"pseudobulk_cpm_Bladder1204":0.0072120805},{"gene":"FAM25A","status":"OK","n_spots_total":4086,"n_detected_spots":300,"pct_spots_detected":7.342143906020558,"mean_cpm_per_spot_pooled":0.13333078,"pseudobulk_cpm_Bladder8":0.0,"pseudobulk_cpm_Bladder72":0.41087386,"pseudobulk_cpm_Bladder371":0.0,"pseudobulk_cpm_Bladder1204":0.0036060403},{"gene":"FAM25G","status":"OK","n_spots_total":4086,"n_detected_spots":46,"pct_spots_detected":1.1257953989231522,"mean_cpm_per_spot_pooled":0.014012643,"pseudobulk_cpm_Bladder8":0.0,"pseudobulk_cpm_Bladder72":0.025488453,"pseudobulk_cpm_Bladder371":0.0,"pseudobulk_cpm_Bladder1204":0.039666444}],"mouse_marker":[{"gene":"Psca","status":"OK","n_bins":67939,"n_detected_bins":3985,"pct_bins_detected":5.86555586629182,"mean_cpm_per_bin":6.0980062,"pseudobulk_cpm":8.223085},{"gene":"Sprr2a3","status":"OK","n_bins":67939,"n_detected_bins":4586,"pct_bins_detected":6.75017294926331,"mean_cpm_per_bin":7.3252444,"pseudobulk_cpm":9.550368},{"gene":"Acer2","status":"OK","n_bins":67939,"n_detected_bins":3075,"pct_bins_detected":4.52611901853133,"mean_cpm_per_bin":4.055752,"pseudobulk_cpm":5.8051553},{"gene":"Snx31","status":"OK","n_bins":67939,"n_detected_bins":1571,"pct_bins_detected":2.3123684481667377,"mean_cpm_per_bin":1.8326153,"pseudobulk_cpm":2.6393964},{"gene":"Fabp4","status":"OK","n_bins":67939,"n_detected_bins":2605,"pct_bins_detected":3.834321965292395,"mean_cpm_per_bin":4.1326003,"pseudobulk_cpm":5.01182},{"gene":"Fam25c","status":"OK","n_bins":67939,"n_detected_bins":2259,"pct_bins_detected":3.325041581418626,"mean_cpm_per_bin":3.3296454,"pseudobulk_cpm":4.113818}],"domain_sizes":{"0":6839,"1":8598,"2":2370,"3":335,"4":650,"5":8970,"6":9388,"7":5246,"8":4022,"9":13026,"10":2943,"11":5552}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('portal-data').textContent);
+
+const GROUPS = {
+  urothelium: {domains:[7,8,11], label:"Urothelium", color:"var(--urothelium)", tint:"var(--urothelium-tint)"},
+  muscle: {domains:[4,5,6,9,10], label:"Smooth muscle", color:"var(--muscle)", tint:"var(--muscle-tint)"},
+  stroma: {domains:[0,1,3], label:"Stroma / lamina propria", color:"var(--stroma)", tint:"var(--stroma-tint)"},
+  unassigned: {domains:[2], label:"Unassigned (domain 2)", color:"var(--unassigned)", tint:"var(--unassigned-tint)"},
+};
+function groupOf(d){
+  for(const k in GROUPS){ if(GROUPS[k].domains.includes(d)) return k; }
+  return 'unassigned';
+}
+function cssVar(v){
+  // resolve a css var() string to computed color for use inside SVG fill attrs where needed as literal
+  return v; // we mostly just set style="fill:var(...)" directly, so passthrough
+}
+
+const tooltip = document.getElementById('tooltip');
+function showTip(evt, html){
+  tooltip.innerHTML = html;
+  tooltip.classList.add('show');
+  moveTip(evt);
+}
+function moveTip(evt){
+  const pad = 14;
+  let x = evt.pageX + pad, y = evt.pageY + pad;
+  tooltip.style.left = x+'px';
+  tooltip.style.top = y+'px';
+}
+function hideTip(){ tooltip.classList.remove('show'); }
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+
+/* ================= Anatomy legend + domain table ================= */
+(function(){
+  const legend = document.getElementById('anatomy-legend');
+  Object.keys(GROUPS).forEach(k=>{
+    const g = GROUPS[k];
+    const n = g.domains.reduce((s,d)=> s + (DATA.domain_sizes[d]||0), 0);
+    const chip = document.createElement('span');
+    chip.className='chip';
+    chip.innerHTML = `<span class="sw" style="background:${g.color}"></span>${g.label}<span class="n">${n.toLocaleString()} bins &middot; domains ${g.domains.join(', ')}</span>`;
+    legend.appendChild(chip);
+  });
+
+  const tbl = document.getElementById('domain-table');
+  let rows = Object.keys(DATA.domain_sizes).map(d=>({domain:+d, n:DATA.domain_sizes[d]}));
+  rows.sort((a,b)=>a.domain-b.domain);
+  let html = `<thead><tr><th>Domain</th><th>Anatomy (marker-backed)</th><th>Bins</th><th>% of section</th></tr></thead><tbody>`;
+  const total = rows.reduce((s,r)=>s+r.n,0);
+  rows.forEach(r=>{
+    const gk = groupOf(r.domain);
+    const g = GROUPS[gk];
+    html += `<tr><td class="dnum">${r.domain}</td><td><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${g.color};margin-right:7px;"></span>${g.label}</td><td class="tabular">${r.n.toLocaleString()}</td><td class="tabular">${(r.n/total*100).toFixed(1)}%</td></tr>`;
+  });
+  html += `</tbody>`;
+  tbl.innerHTML = html;
+})();
+
+/* ================= §1: domain map (pre-rendered image, just mount it) ================= */
+(function(){
+  const mount = document.getElementById('domain-map-mount');
+  const img = document.createElement('img');
+  img.src = 'spatial_domains.png';
+  img.alt = 'Spatial domain map, 67,939 bins colored by anatomical group';
+  mount.appendChild(img);
+})();
+
+/* ================= §2: resolution sweep line chart ================= */
+(function(){
+  const data = DATA.sweep.slice().sort((a,b)=>a.resolution-b.resolution);
+  const W = 760, H = 320, M = {top:20,right:28,bottom:40,left:46};
+  const plotW = W-M.left-M.right, plotH = H-M.top-M.bottom;
+
+  const svg = el('svg',{class:'chart', viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto', role:'img', 'aria-label':'Resolution robustness sweep'});
+  document.getElementById('sweep-chart-mount').appendChild(svg);
+
+  const xs = data.map(d=>d.resolution);
+  const xMin = xs[0], xMax = xs[xs.length-1];
+  const x = v => M.left + (v-xMin)/(xMax-xMin)*plotW;
+  const yMin = 0.5, yMax = 0.9;
+  const y = v => M.top + (1-(v-yMin)/(yMax-yMin))*plotH;
+
+  // gridlines
+  for(let gv=0.5; gv<=0.9; gv+=0.1){
+    el('line',{x1:M.left,x2:M.left+plotW,y1:y(gv),y2:y(gv),stroke:'var(--grid)','stroke-width':1},svg);
+    el('text',{x:M.left-8,y:y(gv)+4,'text-anchor':'end','class':'mono-label',fill:'var(--ink-muted)','font-size':10.5},svg).textContent = gv.toFixed(1);
+  }
+  // x axis
+  el('line',{x1:M.left,x2:M.left+plotW,y1:M.top+plotH,y2:M.top+plotH,stroke:'var(--baseline)','stroke-width':1},svg);
+  data.forEach(d=>{
+    el('text',{x:x(d.resolution),y:M.top+plotH+22,'text-anchor':'middle','class':'mono-label',fill:'var(--ink-muted)','font-size':10.5},svg).textContent = d.resolution.toFixed(1);
+  });
+  el('text',{x:M.left+plotW/2,y:H-4,'text-anchor':'middle',fill:'var(--ink-muted)','font-size':11},svg).textContent = 'Leiden resolution  (n domains recovered shown at each point)';
+
+  const series = [
+    {key:'neighbor_concordance', color:'var(--urothelium)', label:'Neighbor concordance'},
+    {key:'mean_morans_I', color:'var(--stroma)', label:"Mean Moran's I"},
+  ];
+  const legend = document.getElementById('sweep-legend');
+  series.forEach(s=>{
+    legend.innerHTML += `<span class="item"><span class="sw" style="background:${s.color}"></span>${s.label}</span>`;
+  });
+  legend.innerHTML += `<span class="item"><span class="sw dot" style="background:var(--muscle)"></span>Resolution 0.6 (closest match to paper's 13 domains)</span>`;
+
+  series.forEach(s=>{
+    let path = '';
+    data.forEach((d,i)=>{
+      const px = x(d.resolution), py = y(d[s.key]);
+      path += (i===0? 'M':'L') + px + ' ' + py + ' ';
+    });
+    el('path',{d:path, fill:'none', stroke:s.color, 'stroke-width':2, 'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+    data.forEach(d=>{
+      const px=x(d.resolution), py=y(d[s.key]);
+      const highlight = d.resolution===0.6;
+      const c = el('circle',{cx:px,cy:py,r: highlight?6:4.5, fill:s.color, stroke:'var(--surface)','stroke-width':2, style:'cursor:pointer'},svg);
+      c.addEventListener('mousemove',(e)=>{
+        showTip(e, `<div class="tt-title">resolution ${d.resolution} &middot; ${d.n_clusters} domains</div>${s.label}: ${d[s.key].toFixed(3)}<br>silhouette: ${d.silhouette.toFixed(3)}`);
+      });
+      c.addEventListener('mouseleave', hideTip);
+      if(highlight){
+        el('line',{x1:px,x2:px,y1:M.top,y2:M.top+plotH,stroke:'var(--muscle)','stroke-width':1,'stroke-dasharray':'3,3',opacity:0.5},svg);
+      }
+    });
+  });
+})();
+
+/* ================= §3: marker x domain heatmap ================= */
+(function(){
+  const genes = ['Psca','Sprr2a3','Acer2','Snx31','Fabp4','Fam25c'];
+  const domainOrder = [1,0,3, 9,4,5,6,10, 2, 7,8,11]; // grouped: stroma-ish, muscle, unassigned, urothelium
+  // build lookup
+  const lut = {};
+  DATA.marker_matrix.forEach(r=>{ lut[r.gene+'_'+r.domain] = r.mean_cpm; });
+
+  const cell = 40, rowLabelW = 86, colLabelH = 46, groupBarH=10;
+  const W = rowLabelW + domainOrder.length*cell + 10;
+  const H = colLabelH + groupBarH + genes.length*cell + 10;
+
+  const svg = el('svg',{class:'chart', viewBox:`0 0 ${W} ${H}`, width:'100%', height:'auto'});
+  document.getElementById('heatmap-mount').appendChild(svg);
+
+  const maxVal = Math.max(...DATA.marker_matrix.map(r=>r.mean_cpm));
+  // sequential blue ramp (light->dark), sqrt scale to keep small values visible given skew
+  const ramp = ['#eaf2fc','#cde2fb','#9ec5f4','#6da7ec','#3987e5','#2a78d6','#1c5cab','#0d366b'];
+  function colorFor(v){
+    const t = Math.sqrt(v/maxVal);
+    const idx = Math.min(ramp.length-1, Math.floor(t*ramp.length));
+    return ramp[idx];
+  }
+
+  // group header bar
+  domainOrder.forEach((d,i)=>{
+    const gx = rowLabelW + i*cell;
+    const gk = groupOf(d);
+    el('rect',{x:gx, y:colLabelH, width:cell-2, height:groupBarH, rx:2, fill:GROUPS[gk].color, opacity:0.85},svg);
+    el('text',{x:gx+cell/2-1, y:colLabelH-6, 'text-anchor':'middle', class:'hm-label', fill:'var(--ink-2)', 'font-weight':600},svg).textContent = d;
+  });
+
+  genes.forEach((gene,ri)=>{
+    el('text',{x:rowLabelW-10, y: colLabelH+groupBarH+ri*cell+cell/2+4, 'text-anchor':'end', class:'gene', fill:'var(--ink)', 'font-size':13},svg).textContent = gene;
+    domainOrder.forEach((d,ci)=>{
+      const v = lut[gene+'_'+d] ?? 0;
+      const x0 = rowLabelW + ci*cell;
+      const y0 = colLabelH+groupBarH+ri*cell;
+      const rect = el('rect',{class:'hm-cell', x:x0, y:y0, width:cell-2, height:cell-2, rx:3, fill:colorFor(v)},svg);
+      rect.addEventListener('mousemove',(e)=>{
+        showTip(e, `<div class="tt-title">${gene} &middot; domain ${d} (${GROUPS[groupOf(d)].label})</div>mean CPM: ${v.toFixed(2)}`);
+      });
+      rect.addEventListener('mouseleave', hideTip);
+      if(v >= maxVal*0.18){
+        el('text',{x:x0+cell/2-1, y:y0+cell/2+3, 'text-anchor':'middle','font-size':10.5, fill: v> maxVal*0.45 ? '#fff':'var(--ink)', 'font-weight':600, style:'pointer-events:none;'},svg).textContent = v.toFixed(1);
+      }
+    });
+  });
+})();
+
+/* ================= §3 stats table ================= */
+(function(){
+  const tbl = document.getElementById('marker-stats-table');
+  let html = `<thead><tr><th>Gene</th><th>% bins detected</th><th>Kruskal&ndash;Wallis H</th><th>p</th><th>Top domain</th><th>Mean CPM there</th></tr></thead><tbody>`;
+  DATA.marker_stats.forEach(r=>{
+    html += `<tr>
+      <td class="gene">${r.gene}</td>
+      <td class="tabular">${r.pct_detected.toFixed(1)}%</td>
+      <td class="tabular">${r.kruskal_H.toLocaleString(undefined,{maximumFractionDigits:0})}</td>
+      <td class="tabular">${r.kruskal_p===0 ? '&lt;1e&minus;300*' : r.kruskal_p}</td>
+      <td class="tabular"><span class="domain-badge" style="background:var(--urothelium-tint)"><span class="sw" style="background:var(--urothelium)"></span>domain ${r.top_domain}</span></td>
+      <td class="tabular">${r.top_domain_mean_cpm.toFixed(1)}</td>
+    </tr>`;
+  });
+  html += `</tbody>`;
+  tbl.innerHTML = html;
+})();
+
+/* ================= §3b CCC table ================= */
+(function(){
+  const tbl = document.getElementById('ccc-table');
+  function badge(d){
+    const g = GROUPS[groupOf(d)];
+    return `<span class="domain-badge" style="background:${g.tint}"><span class="sw" style="background:${g.color}"></span>${d}</span>`;
+  }
+  let html = `<thead><tr><th>Ligand</th><th>Receptor</th><th>Source &rarr; target</th><th>magnitude_rank</th><th>specificity_rank</th></tr></thead><tbody>`;
+  DATA.ccc.slice().sort((a,b)=>a.magnitude_rank-b.magnitude_rank).forEach(r=>{
+    html += `<tr>
+      <td class="gene">${r.ligand}</td>
+      <td class="gene">${r.receptor}</td>
+      <td>${badge(r.source)}<span class="arrow">&rarr;</span>${badge(r.target)}</td>
+      <td class="tabular">${r.magnitude_rank.toExponential(2)}</td>
+      <td class="tabular">${r.specificity_rank.toFixed(3)}</td>
+    </tr>`;
+  });
+  html += `</tbody>`;
+  tbl.innerHTML = html;
+})();
+
+/* ================= §4 cross-cohort small multiples ================= */
+(function(){
+  const mount = document.getElementById('cross-cohort-mount');
+  const mouseLut = {}; DATA.mouse_marker.forEach(r=> mouseLut[r.gene]=r);
+  const pairs = [['Psca','PSCA'],['Sprr2a3','SPRR2A'],['Acer2','ACER2'],['Snx31','SNX31'],['Fabp4','FABP4'],['Fam25c','FAM25C']];
+  const patients = ['Bladder8','Bladder72','Bladder371','Bladder1204'];
+
+  pairs.forEach(([mg,hg])=>{
+    const m = mouseLut[mg];
+    const h = DATA.human_marker.find(r=>r.gene===hg);
+    const bars = [{label:'Mouse\n(n=1)', v:m.pseudobulk_cpm, kind:'mouse'}];
+    patients.forEach(p=> bars.push({label:p.replace('Bladder',''), v:h['pseudobulk_cpm_'+p], kind:'human'}));
+    const maxV = Math.max(...bars.map(b=>b.v), 0.01);
+
+    const card = document.createElement('div');
+    card.className = 'sm-card';
+    const W=220, H=130, M={top:8,right:6,bottom:22,left:6};
+    const plotW = W-M.left-M.right, plotH = H-M.top-M.bottom;
+    const bw = plotW/bars.length - 8;
+
+    let svgInner = '';
+    bars.forEach((b,i)=>{
+      const bx = M.left + i*(plotW/bars.length) + 4;
+      const bh = Math.max(2,(b.v/maxV)*plotH);
+      const by = M.top+plotH-bh;
+      const color = b.kind==='mouse' ? 'var(--mouse)' : 'var(--human)';
+      svgInner += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${color}" data-v="${b.v.toFixed(3)}" data-l="${b.label.replace('\n',' ')}"></rect>`;
+      svgInner += `<text x="${bx+bw/2}" y="${M.top+plotH+14}" text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="IBM Plex Mono, monospace">${b.label.replace('\n',' ')}</text>`;
+    });
+
+    card.innerHTML = `
+      <div class="sm-head">
+        <span class="sm-gene">${mg}</span>
+        <span class="sm-human-gene">${hg}</span>
+      </div>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" height="auto">
+        <line x1="${M.left}" x2="${W-M.right}" y1="${M.top+plotH}" y2="${M.top+plotH}" stroke="var(--baseline)" stroke-width="1"></line>
+        ${svgInner}
+      </svg>
+      <div style="font-size:10.5px;color:var(--ink-muted);margin:2px 0 8px;">pseudobulk CPM &middot; mouse n=1, human n=4 patients</div>
+    `;
+    card.querySelectorAll('rect').forEach(r=>{
+      r.style.cursor='pointer';
+      r.addEventListener('mousemove',(e)=>{ showTip(e, `<div class="tt-title">${r.dataset.l}</div>${r.dataset.v} CPM`); });
+      r.addEventListener('mouseleave', hideTip);
+    });
+    mount.appendChild(card);
+  });
+})();
+
+document.addEventListener('mousemove', (e)=>{ if(tooltip.classList.contains('show')) moveTip(e); });
+</script>
